@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNIVERSITY CHATBOT // BRUTALIST EDITION</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: #f5f5f5;
+            color: #000;
+            line-height: 1.4;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background-color: #000;
+            color: #fff;
+            padding: 2rem;
+            border-bottom: 8px solid #ff0000;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Info Section */
+        .info-section {
+            background-color: #fff;
+            border: 4px solid #000;
+            padding: 2rem;
+            box-shadow: 15px 15px 0px #000;
+        }
+
+        .info-section h2 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 4px solid #000;
+            padding-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .info-block {
+            margin-bottom: 2rem;
+        }
+
+        .info-block h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            background-color: #000;
+            color: #fff;
+            display: inline-block;
+            padding: 0.3rem 0.6rem;
+        }
+
+        .info-block ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .info-block li {
+            padding: 0.5rem 0;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .info-block li::before {
+            content: "► ";
+            color: #ff0000;
+            font-weight: bold;
+        }
+
+        /* Chatbot Widget */
+        .chatbot-container {
+            position: sticky;
+            top: 2rem;
+        }
+
+        .chatbot {
+            background-color: #fff;
+            border: 4px solid #000;
+            box-shadow: 15px 15px 0px #000;
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+        }
+
+        .chatbot-header {
+            background-color: #000;
+            color: #fff;
+            padding: 1.5rem;
+            text-transform: uppercase;
+            font-weight: 900;
+            font-size: 1.2rem;
+            border-bottom: 4px solid #ff0000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            background-color: #00ff00;
+            border: 2px solid #fff;
+            border-radius: 0;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            background-color: #fafafa;
+            border-bottom: 4px solid #000;
+        }
+
+        .message {
+            margin-bottom: 1.5rem;
+            max-width: 85%;
+            padding: 1rem;
+            border: 3px solid #000;
+            font-size: 0.9rem;
+        }
+
+        .message.bot {
+            background-color: #fff;
+            margin-right: auto;
+            box-shadow: 5px 5px 0px #000;
+        }
+
+        .message.user {
+            background-color: #000;
+            color: #fff;
+            margin-left: auto;
+            box-shadow: 5px 5px 0px #ff0000;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            opacity: 0.6;
+            margin-top: 0.5rem;
+            text-align: right;
+        }
+
+        .chat-input-area {
+            padding: 1.5rem;
+            background-color: #fff;
+        }
+
+        .chat-input {
+            width: 100%;
+            padding: 1rem;
+            border: 3px solid #000;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            resize: none;
+            outline: none;
+            background-color: #fafafa;
+        }
+
+        .chat-input:focus {
+            background-color: #fff;
+            box-shadow: 5px 5px 0px #ff0000;
+        }
+
+        .send-btn {
+            width: 100%;
+            padding: 1rem;
+            margin-top: 1rem;
+            background-color: #000;
+            color: #fff;
+            border: 3px solid #000;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.1s ease;
+        }
+
+        .send-btn:hover {
+            background-color: #ff0000;
+            box-shadow: 5px 5px 0px #000;
+            transform: translate(-2px, -2px);
+        }
+
+        .send-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px #000;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            padding: 1rem 1.5rem;
+            background-color: #f0f0f0;
+            border-top: 2px solid #000;
+        }
+
+        .quick-actions-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            margin-bottom: 0.8rem;
+            font-weight: 900;
+        }
+
+        .action-btn {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            margin: 0.3rem;
+            background-color: #fff;
+            border: 2px solid #000;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.8rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.1s ease;
+        }
+
+        .action-btn:hover {
+            background-color: #000;
+            color: #fff;
+            box-shadow: 3px 3px 0px #ff0000;
+            transform: translate(-1px, -1px);
+        }
+
+        /* Footer */
+        .footer {
+            background-color: #000;
+            color: #fff;
+            padding: 2rem;
+            margin-top: 3rem;
+            text-align: center;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            border-top: 8px solid #ff0000;
+        }
+
+        /* Typing indicator */
+        .typing-indicator {
+            display: none;
+            padding: 1rem;
+            border: 3px solid #000;
+            background-color: #fff;
+            margin-bottom: 1rem;
+            max-width: 85%;
+        }
+
+        .typing-indicator.active {
+            display: block;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #000;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-5px);
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #e0e0e0;
+            border: 2px solid #000;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #000;
+            border: 2px solid #fff;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff0000;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>▮ UNIVERSITY CHATBOT</h1>
+        <p>BRUTALIST DESIGN // AUTOMATED ASSISTANCE // NO FRILLS</p>
+    </header>
+
+    <div class="container">
+        <section class="info-section">
+            <h2>// CAMPUS INFORMATION</h2>
+            
+            <div class="info-block">
+                <h3>ACADEMIC SERVICES</h3>
+                <ul>
+                    <li>Course Registration & Enrollment</li>
+                    <li>Academic Advising</li>
+                    <li>Library Resources</li>
+                    <li>Tutoring Centers</li>
+                    <li>Career Services</li>
+                </ul>
+            </div>
+
+            <div class="info-block">
+                <h3>STUDENT LIFE</h3>
+                <ul>
+                    <li>Housing & Accommodation</li>
+                    <li>Dining Services</li>
+                    <li>Student Organizations</li>
+                    <li>Health & Wellness</li>
+                    <li>Sports & Recreation</li>
+                </ul>
+            </div>
+
+            <div class="info-block">
+                <h3>ADMINISTRATIVE</h3>
+                <ul>
+                    <li>Financial Aid & Scholarships</li>
+                    <li>Bursar & Payment Services</li>
+                    <li>Registrar Office</li>
+                    <li>IT Support</li>
+                    <li>Campus Security</li>
+                </ul>
+            </div>
+
+            <div class="info-block">
+                <h3>CONTACT</h3>
+                <ul>
+                    <li>Main Campus: (555) 123-4567</li>
+                    <li>Email: info@university.edu</li>
+                    <li>Address: 123 University Ave</li>
+                    <li>Hours: Mon-Fri 8AM-6PM</li>
+                </ul>
+            </div>
+        </section>
+
+        <aside class="chatbot-container">
+            <div class="chatbot">
+                <div class="chatbot-header">
+                    <span>◉ LIVE CHAT</span>
+                    <div class="status-indicator"></div>
+                </div>
+
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message bot">
+                        <div class="message-content">
+                            GREETINGS. I AM THE UNIVERSITY CHATBOT. STATE YOUR BUSINESS.
+                        </div>
+                        <div class="message-time">SYSTEM INITIALIZED</div>
+                    </div>
+                </div>
+
+                <div class="typing-indicator" id="typingIndicator">
+                    <div class="typing-dots">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <div class="quick-actions-title">// QUICK ACTIONS</div>
+                    <button class="action-btn" onclick="sendQuickAction('admissions')">ADMISSIONS</button>
+                    <button class="action-btn" onclick="sendQuickAction('courses')">COURSES</button>
+                    <button class="action-btn" onclick="sendQuickAction('financial')">FINANCIAL AID</button>
+                    <button class="action-btn" onclick="sendQuickAction('housing')">HOUSING</button>
+                    <button class="action-btn" onclick="sendQuickAction('library')">LIBRARY</button>
+                    <button class="action-btn" onclick="sendQuickAction('support')">TECH SUPPORT</button>
+                </div>
+
+                <div class="chat-input-area">
+                    <textarea 
+                        class="chat-input" 
+                        id="chatInput" 
+                        placeholder="TYPE YOUR QUERY HERE..." 
+                        rows="3"
+                        onkeypress="handleKeyPress(event)"
+                    ></textarea>
+                    <button class="send-btn" onclick="sendMessage()">[ SEND MESSAGE ]</button>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <footer class="footer">
+        <p>▮ UNIVERSITY CHATBOT SYSTEM v1.0 ▮ BRUTALIST DESIGN PHILOSOPHY ▮ FORM FOLLOWS FUNCTION ▮</p>
+        <p style="margin-top: 1rem; opacity: 0.5;">NO COOKIES // NO TRACKING // RAW HTML</p>
+    </footer>
+
+    <script>
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const typingIndicator = document.getElementById('typingIndicator');
+
+        // Knowledge base for the chatbot
+        const knowledgeBase = {
+            admissions: {
+                keywords: ['admission', 'apply', 'application', 'enroll', 'enrollment', 'acceptance'],
+                response: "ADMISSIONS INFORMATION:\n\n• Application deadline: Rolling admissions\n• Requirements: Transcripts, SAT/ACT scores, essays\n• Application fee: $75 (waivers available)\n• Decision timeline: 4-6 weeks\n\nNEXT STEP: Visit admissions.university.edu or call (555) 123-4500."
+            },
+            courses: {
+                keywords: ['course', 'class', 'register', 'registration', 'schedule', 'catalog', 'major', 'minor'],
+                response: "COURSE REGISTRATION:\n\n• Fall registration opens: July 15\n• Spring registration opens: November 1\n• Add/drop deadline: 2 weeks into semester\n• Course catalog: catalog.university.edu\n\nADVISORY: Meet with your academic advisor before registering."
+            },
+            financial: {
+                keywords: ['financial', 'aid', 'scholarship', 'grant', 'loan', 'tuition', 'payment', 'bursar', 'fafsa'],
+                response: "FINANCIAL AID OFFICE:\n\n• FAFSA deadline: March 1 (priority)\n• Scholarships available: Merit & need-based\n• Average aid package: $25,000/year\n• Payment plans: Monthly installments available\n\nCONTACT: financialaid@university.edu | (555) 123-4600"
+            },
+            housing: {
+                keywords: ['housing', 'dorm', 'residence', 'room', 'accommodation', 'live', 'apartment'],
+                response: "CAMPUS HOUSING:\n\n• Freshmen required: On-campus residence\n• Room types: Single, double, suite-style\n• Cost range: $4,500-$7,000/semester\n• Meal plans: Mandatory for dorm residents\n\nAPPLICATION: housing.university.edu | Deadline: May 1"
+            },
+            library: {
+                keywords: ['library', 'book', 'study', 'research', 'database', 'journal', 'resource'],
+                response: "UNIVERSITY LIBRARY:\n\n• Hours: 24/7 during finals, 7AM-midnight regular\n• Study rooms: Bookable online\n• Digital resources: 500,000+ e-books\n• Research help: Librarians available\n\nLOCATION: Central Campus Building A"
+            },
+            support: {
+                keywords: ['tech', 'support', 'it', 'computer', 'password', 'email', 'wifi', 'network', 'help'],
+                response: "IT SUPPORT SERVICES:\n\n• Help desk: 24/7 phone support\n• Password reset: selfservice.university.edu\n• WiFi: Eduroam network\n• Software: Free Microsoft Office for students\n\nCONTACT: ithelp@university.edu | (555) 123-HELP"
+            },
+            campus: {
+                keywords: ['campus', 'map', 'location', 'building', 'direction', 'where'],
+                response: "CAMPUS INFORMATION:\n\n• Size: 350 acres\n• Buildings: 45 academic & residential\n• Parking: Permits required\n• Tours: Daily at 10AM & 2PM\n\nMAP: map.university.edu"
+            },
+            health: {
+                keywords: ['health', 'medical', 'doctor', 'clinic', 'wellness', 'counseling', 'mental'],
+                response: "HEALTH & WELLNESS:\n\n• Student Health Center: Building C\n• Counseling services: Free & confidential\n• Insurance: Required for all students\n• Emergency: Call 911 or Campus Security\n\nHOURS: Mon-Fri 8AM-6PM, Weekend clinics available"
+            },
+            career: {
+                keywords: ['career', 'job', 'internship', 'resume', 'employment', 'work'],
+                response: "CAREER SERVICES:\n\n• Resume reviews: Walk-in hours Tue-Thu\n• Internship database: 1,000+ listings\n• Career fairs: Fall & Spring semesters\n• Alumni network: 50,000+ graduates\n\nBOOK APPOINTMENT: careers.university.edu"
+            },
+            default: {
+                response: "QUERY NOT RECOGNIZED.\n\nSUGGESTED TOPICS:\n• Admissions\n• Course Registration\n• Financial Aid\n• Housing\n• Library Services\n• IT Support\n• Health Services\n• Career Services\n\nPLEASE REPHRASE OR SELECT A QUICK ACTION BUTTON."
+            }
+        };
+
+        function getCurrentTime() {
+            const now = new Date();
+            return now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function addMessage(content, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = 'message-content';
+            messageContent.textContent = content;
+            
+            const messageTime = document.createElement('div');
+            messageTime.className = 'message-time';
+            messageTime.textContent = isUser ? getCurrentTime() : 'BOT RESPONSE';
+            
+            messageDiv.appendChild(messageContent);
+            messageDiv.appendChild(messageTime);
+            chatMessages.appendChild(messageDiv);
+            
+            // Scroll to bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTyping() {
+            typingIndicator.classList.add('active');
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function hideTyping() {
+            typingIndicator.classList.remove('active');
+        }
+
+        function findResponse(query) {
+            const queryLower = query.toLowerCase();
+            
+            for (const [category, data] of Object.entries(knowledgeBase)) {
+                if (category === 'default') continue;
+                
+                if (data.keywords.some(keyword => queryLower.includes(keyword))) {
+                    return data.response;
+                }
+            }
+            
+            return knowledgeBase.default.response;
+        }
+
+        function sendMessage() {
+            const message = chatInput.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message
+            addMessage(message, true);
+            chatInput.value = '';
+            
+            // Show typing indicator
+            showTyping();
+            
+            // Simulate bot response delay
+            setTimeout(() => {
+                hideTyping();
+                const response = findResponse(message);
+                addMessage(response);
+            }, 800 + Math.random() * 700);
+        }
+
+        function sendQuickAction(action) {
+            const actionMessages = {
+                admissions: 'Tell me about admissions',
+                courses: 'I need information about courses',
+                financial: 'Help me with financial aid',
+                housing: 'What are my housing options?',
+                library: 'Library services and hours',
+                support: 'I need technical support'
+            };
+            
+            if (actionMessages[action]) {
+                chatInput.value = actionMessages[action];
+                sendMessage();
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        // Initialize with focus on input
+        window.onload = function() {
+            chatInput.focus();
+        };
+    </script>
+</body>
+</html>
